@@ -1,0 +1,50 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #205067;
+  color: #f2f0eb;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+svg {
+  display: block;
+  width: min(100vw, 380px);
+  height: auto;
+}
+
+.info {
+  margin-top: 1rem;
+  text-align: center;
+  line-height: 1.6;
+}
+
+form {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+  align-items: center;
+}
+
+input {
+  width: 4rem;
+  padding: .3rem;
+}
+
+button,
+a.btn {
+  font: inherit;
+  font-size: .9rem;
+  padding: .4rem .9rem;
+  border: 0;
+  background: #222;
+  color: #fff;
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+}

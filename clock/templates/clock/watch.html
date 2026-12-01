@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analog Watch</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<!--  <h1>Analog Watch</h1>-->
+
+  <svg viewBox="7 7 286 286" aria-label="Analog watch showing {{ hour }}:{{ minute|stringformat:'02d' }}">
+    <circle cx="150" cy="150" r="140" fill="#fff" stroke="#222" stroke-width="6"/>
+
+    {# minute ticks: longer every 5 minutes #}
+    {% for angle in ticks %}
+      <line x1="150" y1="{% if forloop.counter0|divisibleby:5 %}22{% else %}18{% endif %}"
+            x2="150" y2="{% if forloop.counter0|divisibleby:5 %}36{% else %}26{% endif %}"
+            stroke="#222" stroke-width="{% if forloop.counter0|divisibleby:5 %}3{% else %}1{% endif %}"
+            transform="rotate({{ angle }} 150 150)"/>
+    {% endfor %}
+
+    {# hour numbers, placed around the circle #}
+    {% for n, angle in numbers %}
+      <g transform="rotate({{ angle }} 150 150)">
+        <text x="150" y="58" text-anchor="middle" dominant-baseline="middle"
+              font-size="20" font-weight="600"
+              transform="rotate(-{{ angle }} 150 58)">{{ n }}</text>
+      </g>
+    {% endfor %}
+
+    <line id="hour-hand" x1="150" y1="160" x2="150" y2="92"
+          stroke="#222" stroke-width="7" stroke-linecap="round"
+          transform="rotate({{ hour_angle }} 150 150)"/>
+    <line id="minute-hand" x1="150" y1="165" x2="150" y2="68"
+          stroke="#222" stroke-width="4" stroke-linecap="round"
+          transform="rotate({{ minute_angle }} 150 150)"/>
+    <line id="second-hand" x1="150" y1="175" x2="150" y2="35"
+          stroke="#c0392b" stroke-width="2"
+          transform="rotate({{ second_angle }} 150 150)"/>
+    <circle cx="150" cy="150" r="6" fill="#c0392b"/>
+  </svg>
+
+<!--  <div class="info">-->
+<!--    <strong id="digital">{{ hour }}:{{ minute|stringformat:"02d" }}:{{ second|stringformat:"02d" }}</strong><br>-->
+<!--    Hour hand {{ hour_angle|floatformat:1 }}° · Minute hand {{ minute_angle|floatformat:1 }}°<br>-->
+<!--    Angle between hands: {{ hands_angle|floatformat:1 }}°-->
+<!--    {% if elapsed is not None %}-->
+<!--      <br>Time until {{ request.GET.to_h }}:{{ request.GET.to_m|default:"00" }} → <strong>{{ elapsed }} h</strong>-->
+<!--    {% endif %}-->
+<!--  </div>-->
+
+<!--  <form method="get">-->
+<!--    <label>Set time <input type="number" name="h" min="0" max="23" value="{{ hour }}" required></label>-->
+<!--    : <input type="number" name="m" min="0" max="59" value="{{ minute }}" required>-->
+<!--    <label>until <input type="number" name="to_h" min="0" max="23" placeholder="h"></label>-->
+<!--    : <input type="number" name="to_m" min="0" max="59" placeholder="m">-->
+<!--    <button type="submit">Show</button>-->
+<!--    <a class="btn" href="{% url 'watch' %}">Live</a>-->
+<!--  </form>-->
+
+  {% if live %}
+  <script>
+    // Same maths as dial.py, so the hands keep ticking after the page loads.
+    const hands = {
+      h: document.getElementById("hour-hand"),
+      m: document.getElementById("minute-hand"),
+      s: document.getElementById("second-hand"),
+    };
+    const digital = document.getElementById("digital");
+    let t = new Date();
+    t.setHours({{ hour }}, {{ minute }}, {{ second }});   // start from server time
+    const pad = n => String(n).padStart(2, "0");
+
+    function tick() {
+      t = new Date(t.getTime() + 1000);
+      const h = t.getHours(), m = t.getMinutes(), s = t.getSeconds();
+      hands.s.setAttribute("transform", `rotate(${s * 6} 150 150)`);
+      hands.m.setAttribute("transform", `rotate(${m * 6 + s * 0.1} 150 150)`);
+      hands.h.setAttribute("transform", `rotate(${(h % 12) * 30 + m * 0.5 + s / 120} 150 150)`);
+      if (digital) digital.textContent = `${h}:${pad(m)}:${pad(s)}`;
+    }
+    setInterval(tick, 1000);
+  </script>
+  {% endif %}
+</body>
+</html>
